@@ -81,6 +81,94 @@ DELETE /api/contacts/{contact}
 POST   /api/contacts/{contact}/extract-profile
 ```
 
+### Example API requests
+
+Set the base URL first. If you changed `APP_PORT`, adjust the port here:
+
+```bash
+BASE_URL=http://localhost
+```
+
+Register a user and store the returned Sanctum token:
+
+```bash
+TOKEN=$(
+  curl -sS -X POST "$BASE_URL/api/register" \
+    -H "Accept: application/json" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "name": "Demo User",
+      "email": "demo@example.test",
+      "password": "password123"
+    }' \
+  | php -r 'echo json_decode(stream_get_contents(STDIN), true)["token"];'
+)
+```
+
+Or log in with an existing user:
+
+```bash
+TOKEN=$(
+  curl -sS -X POST "$BASE_URL/api/login" \
+    -H "Accept: application/json" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "email": "demo@example.test",
+      "password": "password123"
+    }' \
+  | php -r 'echo json_decode(stream_get_contents(STDIN), true)["token"];'
+)
+```
+
+Create a contact and store its ID:
+
+```bash
+CONTACT_ID=$(
+  curl -sS -X POST "$BASE_URL/api/contacts" \
+    -H "Accept: application/json" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $TOKEN" \
+    -d '{
+      "name": "Pavel",
+      "email": "pavel@example.test",
+      "phone": "+420123456789",
+      "description": "Pavel má 6 let zkušeností s PHP, Laravel a Vue 3. Preferuje remote nebo hybrid."
+    }' \
+  | php -r 'echo json_decode(stream_get_contents(STDIN), true)["data"]["id"];'
+)
+```
+
+Update that contact:
+
+```bash
+curl -sS -X PUT "$BASE_URL/api/contacts/$CONTACT_ID" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+    "name": "Pavel Novák",
+    "email": "pavel@example.test",
+    "phone": "+420123456789",
+    "description": "Senior PHP developer, 6 let praxe, Laravel, Vue 3, preferuje remote."
+  }'
+```
+
+Run OpenAI profile extraction for the contact:
+
+```bash
+curl -sS -X POST "$BASE_URL/api/contacts/$CONTACT_ID/extract-profile" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Delete the contact:
+
+```bash
+curl -sS -X DELETE "$BASE_URL/api/contacts/$CONTACT_ID" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
 ## Tests and checks
 
 ```bash
