@@ -50,8 +50,10 @@ OPENAI_MODEL=gpt-4o-mini
 Then open the app at:
 
 ```text
-http://localhost
+http://localhost:8080
 ```
+
+The example environment maps Sail to host port `8080` (`APP_PORT=8080`) instead of `80`, so it avoids privileged-port issues and common local web-server conflicts. If `8080` is already taken, change `APP_PORT` in `.env` before running Sail.
 
 For active frontend development you can run:
 
@@ -86,7 +88,7 @@ POST   /api/contacts/{contact}/extract-profile
 Set the base URL first. If you changed `APP_PORT`, adjust the port here:
 
 ```bash
-BASE_URL=http://localhost
+BASE_URL=http://localhost:8080
 ```
 
 Register a user and store the returned Sanctum token:
